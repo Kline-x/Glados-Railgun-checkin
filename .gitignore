@@ -2,6 +2,8 @@
 __pycache__/
 *.py[cod]
 *$py.class
+.venv/
+venv/
 
 # IDE
 .vscode/
@@ -11,16 +13,22 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-# Environment variables
+# Environment variables & local private scripts
 .env
 .env.local
 .env.*.local
+extract_cookies.py
 
-# Logs / local deploy artifacts
+# Logs / local deploy & release artifacts
 logs/
 *.log
 gh-auth-log.txt
 PROGRESS.md
+SHA256SUMS.txt
+release-notes.md
+debug*.py
+extension/backups/
+*.zip
 
 # Build
 build/

@@ -1,13 +1,8 @@
 /**
  * inject.js —— 在页面主世界（MAIN world）执行
  *
- * 作用只有两个：
- *   1) 让 Cloudflare Turnstile 认为标签页处于前台可见状态
- *      （后台标签页会被判定为挂机/隐藏页，导致 interaction-only 模式不下发 token）
- *   2) 旁听官网自己发出的 /api/user/checkin 响应，供后台读取结果
- *
- * 注意：本脚本不构造、不伪造、不重放任何签到请求。
- * 签到动作由页面自身的按钮点击触发，人机验证由 Cloudflare 官方组件完成。
+ * 仅旁听官网页面自身发出的 /api/user/checkin 响应回执，供扩展后台读取签到结果。
+ * 本脚本不构造、不伪造、不重放任何签到请求，也不篡改页面可见性属性。
  */
 (function () {
   'use strict';
@@ -17,29 +12,6 @@
 
   window.__gcdResults = [];
   window.__gcdLast = null;
-
-  // ---------- 1. 可见性伪装 ----------
-  try {
-    Object.defineProperty(document, 'visibilityState', {
-      configurable: true,
-      get: function () { return 'visible'; }
-    });
-    Object.defineProperty(document, 'hidden', {
-      configurable: true,
-      get: function () { return false; }
-    });
-    Object.defineProperty(document, 'webkitHidden', {
-      configurable: true,
-      get: function () { return false; }
-    });
-    document.dispatchEvent(new Event('visibilitychange'));
-    if (typeof window.focus === 'function') {
-      try { window.focus(); } catch (e) { /* 部分环境禁止 */ }
-    }
-  } catch (e) {
-    /* 伪装失败不影响后续流程，仅记录 */
-    window.__gcdVisibilityPatched = false;
-  }
 
   function isCheckinAPI(url) {
     if (!url) return false;
@@ -56,7 +28,7 @@
     } catch (e) { /* ignore */ }
   }
 
-  // ---------- 2. 旁听 XMLHttpRequest（官网 axios 底层走 XHR） ----------
+  // ---- 1. 旁听 XHR（官网 axios 底层走 XHR） ----
   try {
     var rawOpen = XMLHttpRequest.prototype.open;
     var rawSend = XMLHttpRequest.prototype.send;
@@ -86,7 +58,7 @@
     };
   } catch (e) { /* ignore */ }
 
-  // ---------- 3. 旁听 fetch（官网若改用 fetch 的兜底） ----------
+  // ---- 2. 旁听 fetch（兜底） ----
   try {
     var rawFetch = window.fetch;
     if (typeof rawFetch === 'function') {

@@ -1,21 +1,20 @@
 name: auto check
 
 on:
+  # GLaDOS 新版签到已接入 Cloudflare Turnstile 人机验证，GitHub Actions 机房 IP
+  # 定时运行会触发 code=5 拦截并拉高账号会话风控，日常签到请使用 extension/ 浏览器扩展。
+  # 此处仅保留手动触发入口供按需调试。
   workflow_dispatch:
-  push:
-    branches: [ master, main ]
-    paths-ignore:
-      - 'README.md'
-      - 'imgs/**'
-      - 'docs/**'
-  schedule:
-    # 每天北京时间 09:18 与 12:18 (UTC 01:18, 04:18)，错峰执行防止 GitHub 丢弃
-    - cron: '18 1,4 * * *'
+
+concurrency:
+  group: glados-checkin
+  cancel-in-progress: false
 
 jobs:
   build:
     name: glados/railgun checkin
     runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     permissions:
       contents: read
@@ -56,10 +55,8 @@ jobs:
         GLADOS_DOMAINS: ${{ secrets.GLADOS_DOMAINS }}
         GLADOS_USER_AGENT: ${{ secrets.GLADOS_USER_AGENT }}
 
-    - name: Keep alive
-      uses: liskin/gh-workflow-keepalive@v1
-
     - name: Delete workflow runs
+      if: ${{ !cancelled() }}
       uses: Mattraks/delete-workflow-runs@v2
       with:
         token: ${{ github.token }}

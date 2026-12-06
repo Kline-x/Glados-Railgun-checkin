@@ -14,7 +14,7 @@
       <img src="icons/icon48.png" alt="" class="brand-logo">
       <div class="brand-text">
         <strong>GLaDOS 自动签到</strong>
-        <span id="brandVersion">v1.0.1</span>
+        <span id="brandVersion">v1.1.1</span>
       </div>
     </div>
 
@@ -58,6 +58,18 @@
   <main class="main">
 
     <div class="version-warn" id="versionWarn" hidden></div>
+
+    <!-- ---------- 更新提示（单行，默认只有一条状态 + 一个按钮） ---------- -->
+    <div class="update-line" id="updateBar">
+      <span class="update-state" id="updateState">尚未检查更新</span>
+      <button class="link-btn" id="btnToggleNotes" hidden>更新说明</button>
+      <span class="update-actions">
+        <button class="btn btn-ghost btn-sm" id="btnCheckUpdate">检查更新</button>
+        <button class="btn btn-primary btn-sm" id="btnApplyUpdate" hidden>更新</button>
+        <button class="btn btn-primary btn-sm" id="btnReloadExt" hidden>重新加载</button>
+      </span>
+    </div>
+    <div class="update-notes" id="updateNotes" hidden></div>
 
     <!-- ---------- 账号 ---------- -->
     <section class="panel is-active" id="panel-accounts">
@@ -195,7 +207,7 @@
           <label class="switch-row">
             <span>
               <strong>今日已签则跳过</strong>
-              <em>避免对同一账号重复发起签到</em>
+              <em>影响手动批量签到；自动任务无论如何每天只跑一次</em>
             </span>
             <input type="checkbox" id="skipIfDone" class="switch">
           </label>
@@ -211,6 +223,56 @@
           </label>
         </div>
 
+        <div class="field field-switch">
+          <label class="switch-row">
+            <span>
+              <strong>测试签到显示签到窗口</strong>
+              <em>单账号测试时把签到页切到前台，能直接看到按钮点击过程</em>
+            </span>
+            <input type="checkbox" id="foregroundOnManual" class="switch">
+          </label>
+        </div>
+
+        <div class="field field-switch">
+          <label class="switch-row">
+            <span>
+              <strong>被验证拦截时切前台人工完成</strong>
+              <em>服务端返回 Cloudflare 失败后，把页面放到前台等你过验证，通过后自动重试一次</em>
+            </span>
+            <input type="checkbox" id="humanVerify" class="switch">
+          </label>
+        </div>
+
+        <div class="field field-switch">
+          <label class="switch-row">
+            <span>
+              <strong>验证未完成时保留标签页</strong>
+              <em>不自动关闭签到页，方便接着手动完成验证</em>
+            </span>
+            <input type="checkbox" id="keepTabOnVerify" class="switch">
+          </label>
+        </div>
+
+        <div class="field field-switch">
+          <label class="switch-row">
+            <span>
+              <strong>自动签到也在前台显示窗口</strong>
+              <em>默认开启，避免后台标签页被浏览器节流而触发人机验证拦截</em>
+            </span>
+            <input type="checkbox" id="foregroundAlways" class="switch">
+          </label>
+        </div>
+
+        <div class="field field-switch">
+          <label class="switch-row">
+            <span>
+              <strong>打开设置页时检查更新</strong>
+              <em>只读 GitHub 版本号，每 1 小时最多一次；关闭后完全不联网检查</em>
+            </span>
+            <input type="checkbox" id="updateCheckEnabled" class="switch">
+          </label>
+        </div>
+
         <div class="form-actions">
           <button class="btn btn-primary" id="btnSaveSchedule">保存设置</button>
           <button class="btn btn-ghost" id="btnTestNotify" title="如果系统未弹出，请检查 Windows 通知权限/专注助手">测试通知</button>
@@ -219,6 +281,25 @@
 
       <div class="form-card">
         <h2 class="section-title">远程推送</h2>
+        <div class="field">
+          <label for="webhookUrl">Webhook URL（飞书 / 钉钉 / 企业微信 / Discord）</label>
+          <input type="password" id="webhookUrl" class="input" autocomplete="off"
+                 placeholder="https://open.feishu.cn/open-apis/bot/v2/hook/...；留空不启用">
+          <div class="field-hint">支持飞书、钉钉、企业微信、Discord 机器人及通用 JSON Webhook。</div>
+        </div>
+
+        <div class="field">
+          <label for="webhookType">Webhook 类型</label>
+          <select id="webhookType" class="input">
+            <option value="auto">自动识别（推荐）</option>
+            <option value="feishu">飞书 / Lark</option>
+            <option value="dingtalk">钉钉</option>
+            <option value="wecom">企业微信</option>
+            <option value="discord">Discord</option>
+            <option value="generic">通用 JSON</option>
+          </select>
+        </div>
+
         <div class="field">
           <label for="pushdeerKey">PushDeer SendKey</label>
           <input type="password" id="pushdeerKey" class="input" autocomplete="off"
@@ -341,6 +422,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
+<script src="updater.js"></script>
 <script src="options.js"></script>
 </body>
 </html>
